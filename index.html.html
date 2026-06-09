@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Dashboard - LTD</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f0f4f8; display: flex; min-height: 100vh; color: #1a1a2e; }
+    .sidebar { width: 220px; min-height: 100vh; background: linear-gradient(180deg, #0a1628 0%, #0d2149 100%); display: flex; flex-direction: column; padding: 0 0 20px 0; position: fixed; top: 0; left: 0; z-index: 100; box-shadow: 4px 0 20px rgba(0,0,0,0.3); }
+    .sidebar-logo { padding: 28px 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: center; }
+    .logo-circle { width: 60px; height: 60px; background: linear-gradient(135deg, #1e88e5, #0d47a1); border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #fff; border: 2px solid rgba(255,255,255,0.2); box-shadow: 0 4px 15px rgba(30,136,229,0.4); }
+    .sidebar-logo h2 { color: #fff; font-size: 15px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    .sidebar-logo span { color: #90caf9; font-size: 11px; letter-spacing: 1px; }
+    .sidebar-nav { flex: 1; padding: 20px 0; }
+    .nav-section-title { color: rgba(255,255,255,0.3); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; padding: 14px 20px 6px; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 20px; color: rgba(255,255,255,0.6); cursor: pointer; transition: all 0.2s; font-size: 13px; font-weight: 500; border-left: 3px solid transparent; text-decoration: none; }
+    .nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; border-left-color: #1e88e5; }
+    .nav-item.active { background: rgba(30,136,229,0.18); color: #fff; border-left-color: #1e88e5; }
+    .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+    .sidebar-user { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+    .user-avatar { width: 36px; height: 36px; background: linear-gradient(135deg, #1e88e5, #0d47a1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; font-size: 14px; flex-shrink: 0; }
+    .user-info { overflow: hidden; }
+    .user-name { color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-role { color: #90caf9; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
+    .main { margin-left: 220px; flex: 1; padding: 32px 36px; min-height: 100vh; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-header { margin-bottom: 28px; display: flex; align-items: flex-start; justify-content: space-between; }
+    .page-header h1 { font-size: 28px; font-weight: 800; color: #0d2149; }
+    .page-header .subtitle { color: #6b7a99; font-size: 13px; margin-top: 2px; }
+    .date-badge { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 16px; font-size: 13px; color: #6b7a99; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 28px; }
+    .kpi-card { background: #fff; border-radius: 12px; padding: 20px 22px; border: 1px solid #e8edf5; box-shadow: 0 2px 12px rgba(0,0,0,0.05); transition: transform 0.2s, box-shadow 0.2s; }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.09); }
+    .kpi-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: #9aa5be; margin-bottom: 8px; font-weight: 600; }
+    .kpi-value { font-size: 26px; font-weight: 800; color: #1e88e5; line-height: 1; }
+    .kpi-value.danger { color: #e53935; }
+    .kpi-value.success { color: #43a047; }
+    .kpi-sub { font-size: 11px; color: #9aa5be; margin-top: 6px; }
+    .grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
+    .card { background: #fff; border-radius: 12px; border: 1px solid #e8edf5; box-shadow: 0 2px 12px rgba(0,0,0,0.05); overflow: hidden; }
+    .card-header { padding: 16px 22px; border-bottom: 1px solid #f0f4f8; display: flex; align-items: center; justify-content: space-between; }
+    .card-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #0d2149; }
+    .card-body { padding: 20px 22px; }
+    .card-link { font-size: 12px; color: #1e88e5; cursor: pointer; text-decoration: none; }
+    .card-link:hover { text-decoration: underline; }
+    .empty { text-align: center; padding: 30px 20px; color: #b0bac9; }
+    .empty .empty-icon { font-size: 36px; margin-bottom: 10px; }
+    .empty p { font-size: 13px; }
+    .empty small { font-size: 11px; display: block; margin-top: 4px; color: #c8d0de; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th { text-align: left; padding: 10px 14px; background: #f7f9fc; color: #9aa5be; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+    tbody tr { border-top: 1px solid #f0f4f8; transition: background 0.15s; }
+    tbody tr:hover { background: #f7f9fc; }
+    tbody td { padding: 12px 14px; color: #344563; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .badge-blue { background: #e3f2fd; color: #1e88e5; }
+    .badge-green { background: #e8f5e9; color: #43a047; }
+    .badge-red { background: #ffebee; color: #e53935; }
+    .badge-orange { background: #fff3e0; color: #fb8c00; }
+    .badge-gray { background: #f5f5f5; color: #757575; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: #6b7a99; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px 14px; border: 1px solid #dde3ee; border-radius: 8px; font-size: 14px; color: #1a1a2e; background: #f7f9fc; outline: none; transition: border 0.2s; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #1e88e5; background: #fff; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s; }
+    .btn-primary { background: linear-gradient(135deg, #1e88e5, #0d47a1); color: #fff; box-shadow: 0 3px 10px rgba(30,136,229,0.3); }
+    .btn-primary:hover { box-shadow: 0 5px 18px rgba(30,136,229,0.45); transform: translateY(-1px); }
+    .btn-warning { background: #fb8c00; color: #fff; }
+    .btn-warning:hover { background: #e65100; }
+    .btn-danger { background: #e53935; color: #fff; }
+    .btn-danger:hover { background: #c62828; }
+    .btn-ghost { background: #f0f4f8; color: #344563; }
+    .btn-ghost:hover { background: #e2e8f0; }
+    .btn-success { background: #43a047; color: #fff; }
+    .btn-success:hover { background: #2e7d32; }
+    .btn-sm { padding: 6px 14px; font-size: 12px; }
+    .btn-group { display: flex; gap: 6px; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 999; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 14px; width: 520px; max-width: 95vw; padding: 30px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); max-height: 90vh; overflow-y: auto; }
+    .modal h3 { font-size: 18px; font-weight: 700; color: #0d2149; margin-bottom: 6px; }
+    .modal .modal-sub { font-size: 13px; color: #9aa5be; margin-bottom: 24px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px; }
+    .edit-stock-info { background: #e3f2fd; border: 2px solid #1e88e5; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
+    .edit-stock-info .info-icon { font-size: 24px; }
+    .edit-stock-info .info-text .name { font-weight: 700; color: #0d2149; font-size: 15px; }
+    .edit-stock-info .info-text .cat { font-size: 12px; color: #6b7a99; margin-top: 2px; }
+    .stock-picker { margin-bottom: 18px; }
+    .stock-picker-label { font-size: 12px; font-weight: 600; color: #6b7a99; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; display: block; }
+    .stock-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 200px; overflow-y: auto; padding: 2px; }
+    .stock-item { border: 2px solid #e8edf5; border-radius: 10px; padding: 10px 12px; cursor: pointer; transition: all 0.2s; background: #f7f9fc; }
+    .stock-item:hover { border-color: #1e88e5; background: #e3f2fd; }
+    .stock-item.selected { border-color: #1e88e5; background: #e3f2fd; box-shadow: 0 0 0 3px rgba(30,136,229,0.15); }
+    .stock-item-name { font-size: 13px; font-weight: 700; color: #0d2149; }
+    .stock-item-info { font-size: 11px; color: #9aa5be; margin-top: 3px; }
+    .stock-item-price { font-size: 13px; font-weight: 700; color: #1e88e5; margin-top: 4px; }
+    .stock-empty-msg { text-align: center; padding: 20px; color: #9aa5be; font-size: 13px; grid-column: 1/-1; }
+    .selected-article-box { background: #e3f2fd; border: 2px solid #1e88e5; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; display: none; }
+    .selected-article-box.show { display: flex; align-items: center; justify-content: space-between; }
+    .selected-article-box .art-name { font-weight: 700; color: #0d2149; font-size: 14px; }
+    .selected-article-box .art-stock { font-size: 12px; color: #6b7a99; }
+    .selected-article-box .art-clear { cursor: pointer; color: #e53935; font-size: 18px; font-weight: 700; line-height: 1; }
+    .toast { position: fixed; bottom: 30px; right: 30px; background: #0d2149; color: #fff; padding: 14px 22px; border-radius: 10px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); z-index: 9999; transform: translateY(80px); opacity: 0; transition: all 0.3s; display: flex; align-items: center; gap: 10px; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 4px solid #43a047; }
+    .toast.error { border-left: 4px solid #e53935; }
+    .toast.info { border-left: 4px solid #1e88e5; }
+    .stat-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f0f4f8; font-size: 13px; }
+    .stat-row:last-child { border-bottom: none; }
+    .stat-row .label { color: #6b7a99; }
+    .stat-row .val { font-weight: 700; color: #0d2149; }
+    .progress-bar-wrap { background: #f0f4f8; border-radius: 20px; height: 8px; margin-top: 6px; }
+    .progress-bar { height: 8px; border-radius: 20px; background: linear-gradient(90deg, #1e88e5, #42a5f5); }
+    .emp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+    .emp-card { background: #fff; border: 1px solid #e8edf5; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.05); transition: all 0.2s; }
+    .emp-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.09); }
+    .emp-avatar { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, #1e88e5, #0d47a1); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #fff; margin: 0 auto 12px; }
+    .emp-name { font-size: 14px; font-weight: 700; color: #0d2149; margin-bottom: 4px; }
+    .emp-role { font-size: 12px; color: #9aa5be; margin-bottom: 10px; }
+    .emp-gains { background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 8px; padding: 8px 12px; margin: 10px 0; display: flex; align-items: center; justify-content: space-between; }
+    .emp-gains .gains-label { font-size: 11px; color: #6b7a99; text-transform: uppercase; letter-spacing: 0.5px; }
+    .emp-gains .gains-value { font-size: 14px; font-weight: 800; color: #43a047; }
+    .emp-gains .gains-count { font-size: 10px; color: #9aa5be; margin-top: 2px; }
+    .emp-runs { background: #e3f2fd; border: 1px solid #bbdefb; border-radius: 8px; padding: 8px 12px; margin: 10px 0; display: flex; align-items: center; justify-content: space-between; }
+    .emp-runs .runs-label { font-size: 11px; color: #6b7a99; text-transform: uppercase; letter-spacing: 0.5px; }
+    .emp-runs .runs-value { font-size: 14px; font-weight: 800; color: #1e88e5; }
+    .emp-runs .runs-count { font-size: 10px; color: #9aa5be; margin-top: 2px; }
+    .gains-list { max-height: 300px; overflow-y: auto; }
+    .gains-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f4f8; font-size: 13px; }
+    .gains-row:last-child { border-bottom: none; }
+    .gains-row .g-article { color: #0d2149; font-weight: 600; }
+    .gains-row .g-date { color: #9aa5be; font-size: 11px; margin-top: 2px; }
+    .gains-row .g-total { color: #43a047; font-weight: 700; }
+    .gains-summary { background: #e8f5e9; border-radius: 10px; padding: 14px 18px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
+    .gains-summary .gs-label { font-size: 12px; color: #6b7a99; text-transform: uppercase; letter-spacing: 0.5px; }
+    .gains-summary .gs-value { font-size: 22px; font-weight: 800; color: #43a047; }
+    .gains-summary .gs-count { font-size: 12px; color: #9aa5be; margin-top: 2px; }
+    .edit-emp-info { background: #e3f2fd; border: 2px solid #1e88e5; border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; display: flex; align-items: center; gap: 12px; }
+    .edit-emp-info .info-icon { font-size: 24px; }
+    .edit-emp-info .info-text .name { font-weight: 700; color: #0d2149; font-size: 15px; }
+    .edit-emp-info .info-text .cat { font-size: 12px; color: #6b7a99; margin-top: 2px; }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-circle">LTD</div>
+    <h2>LTD Corp</h2>
+    <span>Entreprise RP</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-title">Général</div>
+    <a class="nav-item active" onclick="goTo('dashboard', this)"><span class="icon">📊</span> Dashboard</a>
+    <a class="nav-item" onclick="goTo('planning', this)"><span class="icon">📅</span> Planning</a>
+    <a class="nav-item" onclick="goTo('caisse', this)"><span class="icon">💵</span> Caisse</a>
+    <div class="nav-section-title">Gestion</div>
+    <a class="nav-item" onclick="goTo('stock', this)"><span class="icon">📦</span> Stock</a>
+    <a class="nav-item" onclick="goTo('employes', this)"><span class="icon">👥</span> Employés</a>
+    <a class="nav-item" onclick="goTo('ventes', this)"><span class="icon">📈</span> Ventes</a>
+    <a class="nav-item" onclick="goTo('runs', this)"><span class="icon">🚚</span> Run</a>
+    <div class="nav-section-title">Admin</div>
+    <a class="nav-item" onclick="goTo('tresorerie', this)"><span class="icon">🏦</span> Trésorerie</a>
+    <a class="nav-item" onclick="goTo('contrats', this)"><span class="icon">📋</span> Contrats</a>
+    <a class="nav-item" onclick="goTo('direction', this)"><span class="icon">🔒</span> Direction</a>
+  </nav>
+  <div class="sidebar-user">
+    <div class="user-avatar">JM</div>
+    <div class="user-info">
+      <div class="user-name">Julien Moreno</div>
+      <div class="user-role">Patron</div>
+    </div>
+  </div>
+</aside>
+<main class="main">
+  <div id="page-dashboard" class="page active">
+    <div class="page-header">
+      <div><h1>Dashboard</h1><div class="subtitle">Vue d'ensemble - LTD Corp</div></div>
+      <div class="date-badge" id="currentDate"></div>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Solde</div><div class="kpi-value" id="kpi-solde">0 $</div><div class="kpi-sub">Compte principal</div></div>
+      <div class="kpi-card"><div class="kpi-label">Ventes du jour</div><div class="kpi-value" id="kpi-ventes-jour">0</div><div class="kpi-sub" id="kpi-ventes-sub">0,00 $</div></div>
+      <div class="kpi-card"><div class="kpi-label">7 derniers jours</div><div class="kpi-value" id="kpi-7j">0 $</div><div class="kpi-sub">7 derniers jours</div></div>
+      <div class="kpi-card"><div class="kpi-label">Alertes Stock</div><div class="kpi-value success" id="kpi-alertes">0</div><div class="kpi-sub" id="kpi-alertes-sub">Stock OK</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Dernières Transactions</span><a class="card-link" onclick="goTo('caisse', document.querySelector('[onclick*=caisse]'))">Voir tout →</a></div>
+        <div class="card-body" id="dash-transactions"><div class="empty"><div class="empty-icon">💳</div><p>Aucune transaction</p><small>Ajoutez votre première transaction depuis la Caisse</small></div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Alertes Stock</span></div>
+        <div class="card-body" id="dash-stock-alerts"><div class="empty"><div class="empty-icon">✅</div><p>Stock OK partout</p></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Prochains Événements</span><a class="card-link" onclick="goTo('planning', document.querySelector('[onclick*=planning]'))">Voir le planning →</a></div>
+      <div class="card-body" id="dash-events"><div class="empty"><div class="empty-icon">📅</div><p>Aucun événement à venir</p><small>Créez votre premier événement depuis le module Planning</small></div></div>
+    </div>
+  </div>
+  <div id="page-planning" class="page">
+    <div class="page-header">
+      <div><h1>Planning</h1><div class="subtitle">Gestion des événements et shifts</div></div>
+      <button class="btn btn-primary" onclick="openModal('modal-event')">＋ Nouvel événement</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Événements planifiés</span></div>
+      <div class="card-body">
+        <table><thead><tr><th>Événement</th><th>Date</th><th>Heure</th><th>Responsable</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody id="planning-tbody"><tr><td colspan="6" style="text-align:center;padding:30px;color:#9aa5be;">Aucun événement planifié</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div id="page-caisse" class="page">
+    <div class="page-header">
+      <div><h1>Caisse</h1><div class="subtitle">Transactions et mouvements financiers</div></div>
+      <button class="btn btn-primary" onclick="openModal('modal-transaction')">＋ Nouvelle transaction</button>
+    </div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi-card"><div class="kpi-label">Solde actuel</div><div class="kpi-value" id="c-solde">0 $</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total entrées</div><div class="kpi-value success" id="c-entrees">0 $</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total sorties</div><div class="kpi-value danger" id="c-sorties">0 $</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Historique des transactions</span></div>
+      <div class="card-body">
+        <table><thead><tr><th>Date</th><th>Description</th><th>Type</th><th>Montant</th><th>Solde après</th><th>Actions</th></tr></thead>
+        <tbody id="caisse-tbody"><tr><td colspan="6" style="text-align:center;padding:30px;color:#9aa5be;">Aucune transaction</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div id="page-stock" class="page">
+    <div class="page-header">
+      <div><h1>Stock</h1><div class="subtitle">Gestion des inventaires</div></div>
+      <button class="btn btn-primary" onclick="openModal('modal-stock')">＋ Ajouter article</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Inventaire</span></div>
+      <div class="card-body">
+        <table><thead><tr><th>Article</th><th>Quantité</th><th>Seuil</th><th>Prix achat</th><th>Prix vente</th><th>Marge</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody id="stock-tbody"><tr><td colspan="8" style="text-align:center;padding:30px;color:#9aa5be;">Aucun article en stock</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div id="page-employes" class="page">
+    <div class="page-header">
+      <div><h1>Employés</h1><div class="subtitle">Gestion du personnel</div></div>
+      <button class="btn btn-primary" onclick="openModal('modal-employe')">＋ Ajouter employé</button>
+    </div>
+    <div class="emp-grid" id="emp-grid">
+      <div style="grid-column:1/-1;text-align:center;padding:40px;color:#9aa5be;">Aucun employé enregistré</div>
+    </div>
+  </div>
+  <div id="page-ventes" class="page">
+    <div class="page-header">
+      <div><h1>Ventes</h1><div class="subtitle">Suivi des ventes et revenus</div></div>
+      <button class="btn btn-primary" onclick="openModalVente()">＋ Enregistrer vente</button>
+    </div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi-card"><div class="kpi-label">Ventes aujourd'hui</div><div class="kpi-value" id="v-today">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">CA aujourd'hui</div><div class="kpi-value success" id="v-ca-today">0 $</div></div>
+      <div class="kpi-card"><div class="kpi-label">CA total</div><div class="kpi-value" id="v-ca-total">0 $</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Historique des ventes</span></div>
+      <div class="card-body">
+        <table><thead><tr><th>Date</th><th>Article</th><th>Qté</th><th>Prix unitaire</th><th>Total</th><th>Vendeur</th></tr></thead>
+        <tbody id="ventes-tbody"><tr><td colspan="6" style="text-align:center;padding:30px;color:#9aa5be;">Aucune vente enregistrée</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div id="page-runs" class="page">
+    <div class="page-header">
+      <div><h1>Run</h1><div class="subtitle">Gestion des runs GTA RP et suivi des gains</div></div>
+      <button class="btn btn-primary" onclick="openModal('modal-run')">＋ Ajouter un run</button>
+    </div>
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi-card"><div class="kpi-label">Runs aujourd'hui</div><div class="kpi-value" id="r-today">0</div><div class="kpi-sub">Nombre de runs effectués aujourd'hui</div></div>
+      <div class="kpi-card"><div class="kpi-label">Gains du jour</div><div class="kpi-value success" id="r-gains-today">0 $</div><div class="kpi-sub">Total généré aujourd'hui</div></div>
+      <div class="kpi-card"><div class="kpi-label">Gains totaux</div><div class="kpi-value" id="r-gains-total">0 $</div><div class="kpi-sub">Total de tous les runs</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Historique des runs</span></div>
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Heure</th>
+              <th>Type</th>
+              <th>Participants</th>
+              <th>Gain</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="runs-tbody">
+            <tr><td colspan="7" style="text-align:center;padding:30px;color:#9aa5be;">Aucun run enregistré</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div id="page-tresorerie" class="page">
+    <div class="page-header"><div><h1>Trésorerie</h1><div class="subtitle">État financier global</div></div></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Résumé financier</span></div>
+        <div class="card-body">
+          <div class="stat-row"><span class="label">Solde actuel</span><span class="val" id="t-solde">0 $</span></div>
+          <div class="stat-row"><span class="label">Total des entrées</span><span class="val" id="t-entrees" style="color:#43a047">0 $</span></div>
+          <div class="stat-row"><span class="label">Total des sorties</span><span class="val" id="t-sorties" style="color:#e53935">0 $</span></div>
+          <div class="stat-row"><span class="label">Nombre de transactions</span><span class="val" id="t-nb">0</span></div>
+          <div class="stat-row"><span class="label">CA total (ventes)</span><span class="val" id="t-ca">0 $</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Santé financière</span></div>
+        <div class="card-body">
+          <div style="margin-bottom:18px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;"><span style="color:#6b7a99;">Ratio entrées/sorties</span><span id="t-ratio" style="font-weight:700;">-</span></div>
+            <div class="progress-bar-wrap"><div class="progress-bar" id="t-progress" style="width:0%"></div></div>
+          </div>
+          <div class="empty" style="padding:20px 0 0;"><div class="empty-icon">📊</div><p style="font-size:12px;color:#b0bac9;">Les graphiques apparaîtront avec plus de données</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="page-contrats" class="page">
+    <div class="page-header">
+      <div><h1>Contrats</h1><div class="subtitle">Gestion des contrats employés & partenaires</div></div>
+      <button class="btn btn-primary" onclick="openModal('modal-contrat')">＋ Nouveau contrat</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Contrats actifs</span></div>
+      <div class="card-body">
+        <table><thead><tr><th>Nom</th><th>Type</th><th>Poste</th><th>Salaire</th><th>Date début</th><th>Statut</th><th>Actions</th></tr></thead>
+        <tbody id="contrats-tbody"><tr><td colspan="7" style="text-align:center;padding:30px;color:#9aa5be;">Aucun contrat</td></tr></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div id="page-direction" class="page">
+    <div class="page-header"><div><h1>Direction</h1><div class="subtitle">Panneau de contrôle - accès restreint</div></div></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Informations entreprise</span></div>
+        <div class="card-body">
+          <div class="stat-row"><span class="label">Nom</span><span class="val">LTD Corp</span></div>
+          <div class="stat-row"><span class="label">Type</span><span class="val">LTD (Société à responsabilité limitée)</span></div>
+          <div class="stat-row"><span class="label">Patron</span><span class="val">Julien Moreno</span></div>
+          <div class="stat-row"><span class="label">Statut</span><span class="val"><span class="badge badge-green">Active</span></span></div>
+          <div class="stat-row"><span class="label">Employés</span><span class="val" id="dir-emp">0</span></div>
+          <div class="stat-row"><span class="label">Transactions totales</span><span class="val" id="dir-tx">0</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Actions rapides</span></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn btn-primary" onclick="openModal('modal-transaction')">💵 Nouvelle transaction</button>
+          <button class="btn btn-ghost" onclick="openModal('modal-employe')">👤 Ajouter employé</button>
+          <button class="btn btn-ghost" onclick="openModal('modal-event')">📅 Planifier événement</button>
+          <button class="btn btn-ghost" onclick="openModal('modal-contrat')">📋 Créer contrat</button>
+          <button class="btn btn-ghost" onclick="openModal('modal-run')">🚚 Ajouter un run</button>
+          <button class="btn btn-success" onclick="copySaveData()">📋 Copier sauvegarde</button>
+          <button class="btn btn-ghost" onclick="openModal('modal-import-save')">📥 Importer sauvegarde</button>
+          <button class="btn btn-danger" onclick="confirmReset()">🗑 Réinitialiser les données</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="modal-overlay" id="modal-transaction">
+  <div class="modal">
+    <h3>Nouvelle Transaction</h3>
+    <p class="modal-sub">Enregistrer un mouvement financier</p>
+    <div class="form-row">
+      <div class="form-group"><label>Type</label><select id="tx-type"><option value="entree">Entrée d'argent</option><option value="sortie">Sortie d'argent</option></select></div>
+      <div class="form-group"><label>Montant ($)</label><input type="number" id="tx-montant" placeholder="0" min="0" /></div>
+    </div>
+    <div class="form-group"><label>Description</label><input type="text" id="tx-desc" placeholder="Ex: Vente de stock, Paiement fournisseur..." /></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-transaction')">Annuler</button>
+      <button class="btn btn-primary" onclick="addTransaction()">Confirmer</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-stock">
+  <div class="modal">
+    <h3>Ajouter un article</h3>
+    <p class="modal-sub">Ajouter un nouvel article à l'inventaire</p>
+    <div class="form-group"><label>Nom de l'article</label><input type="text" id="st-nom" placeholder="Ex: Carburant, Pièces, etc." /></div>
+    <div class="form-group"><label>Quantité</label><input type="number" id="st-qty" placeholder="0" min="0" /></div>
+    <div class="form-row">
+      <div class="form-group"><label>Prix d'achat ($)</label><input type="number" id="st-achat" placeholder="0.00" min="0" step="0.01" /></div>
+      <div class="form-group"><label>Prix de vente ($)</label><input type="number" id="st-vente" placeholder="0.00" min="0" step="0.01" /></div>
+    </div>
+    <div class="form-group"><label>Seuil d'alerte</label><input type="number" id="st-seuil" placeholder="5" min="0" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-stock')">Annuler</button>
+      <button class="btn btn-primary" onclick="addStock()">Ajouter</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-edit-stock">
+  <div class="modal">
+    <h3>✏️ Modifier l'article</h3>
+    <p class="modal-sub">Modifie les informations ou corrige le stock</p>
+    <div class="edit-stock-info">
+      <div class="info-icon">📦</div>
+      <div class="info-text">
+        <div class="name" id="edit-st-display-name">-</div>
+        <div class="cat" id="edit-st-display-cat">-</div>
+      </div>
+    </div>
+    <div class="form-group"><label>Nom de l'article</label><input type="text" id="edit-st-nom" /></div>
+    <div class="form-group"><label>Quantité</label><input type="number" id="edit-st-qty" min="0" style="border-color:#1e88e5;background:#e3f2fd;font-weight:700;" /></div>
+    <div class="form-row">
+      <div class="form-group"><label>Prix d'achat ($)</label><input type="number" id="edit-st-achat" min="0" step="0.01" /></div>
+      <div class="form-group"><label>Prix de vente ($)</label><input type="number" id="edit-st-vente" min="0" step="0.01" /></div>
+    </div>
+    <div class="form-group"><label>Seuil d'alerte</label><input type="number" id="edit-st-seuil" min="0" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit-stock')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveEditStock()">💾 Sauvegarder</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-employe">
+  <div class="modal">
+    <h3>Ajouter un employé</h3>
+    <p class="modal-sub">Enregistrer un nouveau membre du personnel</p>
+    <div class="form-row">
+      <div class="form-group"><label>Prénom</label><input type="text" id="emp-prenom" placeholder="Prénom" /></div>
+      <div class="form-group"><label>Nom</label><input type="text" id="emp-nom" placeholder="Nom" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Poste</label><input type="text" id="emp-poste" placeholder="Ex: Gérant, Agent, etc." /></div>
+      <div class="form-group"><label>Statut</label><select id="emp-statut"><option value="actif">Actif</option><option value="inactif">Inactif</option><option value="conge">En congé</option></select></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-employe')">Annuler</button>
+      <button class="btn btn-primary" onclick="addEmploye()">Ajouter</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-edit-employe">
+  <div class="modal">
+    <h3>✏️ Modifier l'employé</h3>
+    <p class="modal-sub">Modifier les informations du membre du personnel</p>
+    <div class="edit-emp-info">
+      <div class="info-icon">👤</div>
+      <div class="info-text">
+        <div class="name" id="edit-emp-display-name">-</div>
+        <div class="cat" id="edit-emp-display-poste">-</div>
+      </div>
+    </div>
+    <input type="hidden" id="edit-emp-id" />
+    <div class="form-row">
+      <div class="form-group"><label>Prénom</label><input type="text" id="edit-emp-prenom" /></div>
+      <div class="form-group"><label>Nom</label><input type="text" id="edit-emp-nom" /></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Poste</label><input type="text" id="edit-emp-poste" /></div>
+      <div class="form-group"><label>Statut</label>
+        <select id="edit-emp-statut">
+          <option value="actif">Actif</option>
+          <option value="inactif">Inactif</option>
+          <option value="conge">En congé</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit-employe')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveEditEmploye()">💾 Sauvegarder</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-gains-employe">
+  <div class="modal">
+    <h3>💰 Gains de l'employé</h3>
+    <p class="modal-sub" id="gains-modal-sub">Historique des ventes réalisées</p>
+    <div class="gains-summary">
+      <div>
+        <div class="gs-label">Total généré</div>
+        <div class="gs-value" id="gains-total">0,00 $</div>
+        <div class="gs-count" id="gains-count">0 vente(s)</div>
+      </div>
+      <div style="font-size:36px;">💰</div>
+    </div>
+    <div class="gains-list" id="gains-list">
+      <div class="empty"><div class="empty-icon">📭</div><p>Aucune vente enregistrée</p></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-gains-employe')">Fermer</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-event">
+  <div class="modal">
+    <h3>Nouvel événement</h3>
+    <p class="modal-sub">Planifier un événement ou un shift</p>
+    <div class="form-group"><label>Titre</label><input type="text" id="ev-titre" placeholder="Ex: Réunion de direction, Shift nuit..." /></div>
+    <div class="form-row">
+      <div class="form-group"><label>Date</label><input type="date" id="ev-date" /></div>
+      <div class="form-group"><label>Heure</label><input type="time" id="ev-heure" /></div>
+    </div>
+    <div class="form-group"><label>Responsable</label><input type="text" id="ev-resp" placeholder="Nom du responsable" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-event')">Annuler</button>
+      <button class="btn btn-primary" onclick="addEvent()">Planifier</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-vente">
+  <div class="modal">
+    <h3>Enregistrer une vente</h3>
+    <p class="modal-sub">Sélectionne un article du stock puis confirme</p>
+    <div class="stock-picker">
+      <span class="stock-picker-label">📦 Choisir un article du stock</span>
+      <div class="stock-list" id="vente-stock-list"></div>
+    </div>
+    <div class="selected-article-box" id="selected-box">
+      <div>
+        <div class="art-name" id="sel-art-name">-</div>
+        <div class="art-stock" id="sel-art-stock">-</div>
+      </div>
+      <span class="art-clear" onclick="clearSelectedArticle()">✕</span>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Quantité</label><input type="number" id="vt-qty" placeholder="1" min="1" value="1" oninput="updateVenteTotal()" /></div>
+      <div class="form-group"><label>Prix unitaire ($)</label><input type="number" id="vt-prix" placeholder="0" min="0" step="0.01" readonly style="background:#f0f4f8;color:#1e88e5;font-weight:700;" /></div>
+    </div>
+    <div class="form-group"><label>Total estimé</label><input type="text" id="vt-total-display" readonly style="background:#f0f4f8;font-weight:700;color:#43a047;" value="0,00 $" /></div>
+    <div class="form-group"><label>Vendeur</label><input type="text" id="vt-vendeur" placeholder="Nom du vendeur" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-vente')">Annuler</button>
+      <button class="btn btn-primary" onclick="addVente()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-run">
+  <div class="modal">
+    <h3>Ajouter un run</h3>
+    <p class="modal-sub">Enregistrer un run GTA RP et son gain</p>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Type de run</label>
+        <input type="text" id="run-type" placeholder="Ex: Drogue, Arme, Livraison..." />
+      </div>
+      <div class="form-group">
+        <label>Statut</label>
+        <select id="run-statut">
+          <option value="termine">Terminé</option>
+          <option value="encours">En cours</option>
+          <option value="annule">Annulé</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="run-date" />
+      </div>
+      <div class="form-group">
+        <label>Heure</label>
+        <input type="time" id="run-heure" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Participants</label>
+      <input type="text" id="run-participants" placeholder="Ex: Julien Moreno, Mike Ross, Kylian" />
+    </div>
+    <div class="form-group">
+      <label>Gain ($)</label>
+      <input type="number" id="run-gain" placeholder="0" min="0" step="0.01" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-run')">Annuler</button>
+      <button class="btn btn-primary" onclick="addRun()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-contrat">
+  <div class="modal">
+    <h3>Nouveau contrat</h3>
+    <p class="modal-sub">Créer un contrat employé ou partenaire</p>
+    <div class="form-row">
+      <div class="form-group"><label>Nom complet</label><input type="text" id="ct-nom" placeholder="Prénom Nom" /></div>
+      <div class="form-group"><label>Type</label><select id="ct-type"><option value="CDI">CDI</option><option value="CDD">CDD</option><option value="Freelance">Freelance</option><option value="Partenariat">Partenariat</option></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Poste</label><input type="text" id="ct-poste" placeholder="Ex: Gérant" /></div>
+      <div class="form-group"><label>Salaire ($)</label><input type="number" id="ct-salaire" placeholder="0" /></div>
+    </div>
+    <div class="form-group"><label>Date de début</label><input type="date" id="ct-date" /></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-contrat')">Annuler</button>
+      <button class="btn btn-primary" onclick="addContrat()">Créer</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modal-import-save">
+  <div class="modal">
+    <h3>Importer une sauvegarde</h3>
+    <p class="modal-sub">Colle ici une sauvegarde copiée depuis le dashboard</p>
+    <div class="form-group">
+      <label>Données de sauvegarde</label>
+      <textarea id="import-save-data" rows="10" placeholder='Colle ici le contenu JSON...'></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-import-save')">Annuler</button>
+      <button class="btn btn-primary" onclick="importSaveData()">Importer</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Action réalisée</span>
+</div>
+<script>
+let state = {
+  solde: 0,
+  transactions: [],
+  stocks: [],
+  employes: [],
+  events: [],
+  ventes: [],
+  contrats: [],
+  runs: []
+};
+const STORAGE_KEY = 'ltd-dashboard-save-v1';
+let selectedStockId = null;
+let editingStockId = null;
+let editingEmployeId = null;
+function formatDate(d) { return new Date(d).toLocaleDateString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric' }); }
+function nowDate() { return new Date().toISOString().split('T')[0]; }
+function fmtMoney(n) { return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + ' $'; }
+document.getElementById('currentDate').textContent = new Date().toLocaleDateString('fr-FR', {
+  weekday:'long', day:'numeric', month:'long', year:'numeric'
+});
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(raw);
+    state = {
+      solde: parsed.solde || 0,
+      transactions: parsed.transactions || [],
+      stocks: parsed.stocks || [],
+      employes: parsed.employes || [],
+      events: parsed.events || [],
+      ventes: parsed.ventes || [],
+      contrats: parsed.contrats || [],
+      runs: parsed.runs || []
+    };
+  } catch (e) {
+    console.error('Erreur de chargement sauvegarde', e);
+  }
+}
+function refreshAll() {
+  renderCaisse();
+  renderStock();
+  renderEmployes();
+  renderPlanning();
+  renderVentes();
+  renderContrats();
+  renderRuns();
+  updateDashboard();
+  updateTresorerie();
+  updateDirection();
+}
+function copySaveData() {
+  const data = JSON.stringify(state, null, 2);
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(data)
+      .then(() => showToast('Sauvegarde copiée dans le presse-papiers', 'success'))
+      .catch(() => fallbackCopyText(data));
+  } else {
+    fallbackCopyText(data);
+  }
+}
+function fallbackCopyText(text) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.left = '-9999px';
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  try {
+    const ok = document.execCommand('copy');
+    showToast(ok ? 'Sauvegarde copiée dans le presse-papiers' : 'Copie impossible', ok ? 'success' : 'error');
+  } catch (e) {
+    showToast('Copie impossible', 'error');
+  }
+  document.body.removeChild(textarea);
+}
+function importSaveData() {
+  const raw = document.getElementById('import-save-data').value.trim();
+  if (!raw) return showToast('Aucune donnée à importer', 'error');
+  try {
+    const parsed = JSON.parse(raw);
+    state = {
+      solde: parsed.solde || 0,
+      transactions: parsed.transactions || [],
+      stocks: parsed.stocks || [],
+      employes: parsed.employes || [],
+      events: parsed.events || [],
+      ventes: parsed.ventes || [],
+      contrats: parsed.contrats || [],
+      runs: parsed.runs || []
+    };
+    saveState();
+    refreshAll();
+    document.getElementById('import-save-data').value = '';
+    closeModal('modal-import-save');
+    showToast('Sauvegarde importée', 'success');
+  } catch (e) {
+    showToast('Format de sauvegarde invalide', 'error');
+  }
+}
+function goTo(pageId, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+  if (el) el.classList.add('active');
+  if (pageId === 'tresorerie') updateTresorerie();
+  if (pageId === 'direction') updateDirection();
+  if (pageId === 'dashboard') updateDashboard();
+  if (pageId === 'runs') renderRuns();
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  document.getElementById('toast-icon').textContent = icons[type] || '✅';
+  document.getElementById('toast-msg').textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+function openGainsEmploye(id) {
+  const e = state.employes.find(e => e.id === id);
+  if (!e) return;
+  const fullName = e.prenom + ' ' + e.nom;
+  const ventes = state.ventes.filter(v => v.vendeur.toLowerCase() === fullName.toLowerCase());
+  const total = ventes.reduce((s, v) => s + v.total, 0);
+  document.getElementById('gains-modal-sub').textContent = `Ventes réalisées par ${fullName}`;
+  document.getElementById('gains-total').textContent = fmtMoney(total);
+  document.getElementById('gains-count').textContent = ventes.length + ' vente(s)';
+  const list = document.getElementById('gains-list');
+  if (!ventes.length) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><p>Aucune vente enregistrée pour cet employé</p><small>Les ventes apparaissent quand le nom du vendeur correspond exactement</small></div>';
+  } else {
+    list.innerHTML = ventes.map(v => `
+      <div class="gains-row">
+        <div>
+          <div class="g-article">${v.article} × ${v.qty}</div>
+          <div class="g-date">${formatDate(v.date)}</div>
+        </div>
+        <div class="g-total">${fmtMoney(v.total)}</div>
+      </div>`).join('');
+  }
+  openModal('modal-gains-employe');
+}
+function openEditStock(id) {
+  const s = state.stocks.find(s => s.id === id);
+  if (!s) return;
+  editingStockId = id;
+  document.getElementById('edit-st-display-name').textContent = s.nom;
+  document.getElementById('edit-st-display-cat').textContent = 'Stock actuel : ' + s.qty + ' unité(s)';
+  document.getElementById('edit-st-nom').value = s.nom;
+  document.getElementById('edit-st-qty').value = s.qty;
+  document.getElementById('edit-st-achat').value = s.achat;
+  document.getElementById('edit-st-vente').value = s.vente;
+  document.getElementById('edit-st-seuil').value = s.seuil;
+  openModal('modal-edit-stock');
+}
+function saveEditStock() {
+  const s = state.stocks.find(s => s.id === editingStockId);
+  if (!s) return;
+  const newNom = document.getElementById('edit-st-nom').value.trim();
+  if (!newNom) return showToast('Nom requis', 'error');
+  const oldQty = s.qty;
+  s.nom = newNom;
+  s.qty = parseInt(document.getElementById('edit-st-qty').value) || 0;
+  s.achat = parseFloat(document.getElementById('edit-st-achat').value) || 0;
+  s.vente = parseFloat(document.getElementById('edit-st-vente').value) || 0;
+  s.seuil = parseInt(document.getElementById('edit-st-seuil').value) || 5;
+  closeModal('modal-edit-stock');
+  renderStock();
+  updateDashboard();
+  saveState();
+  const diff = s.qty - oldQty;
+  const msg = diff === 0 ? `${s.nom} mis à jour` : diff > 0 ? `${s.nom} - +${diff} unité(s) ajoutée(s)` : `${s.nom} - ${Math.abs(diff)} unité(s) retirée(s)`;
+  showToast(msg, 'success');
+}
+function openEditEmploye(id) {
+  const e = state.employes.find(e => e.id === id);
+  if (!e) return;
+  editingEmployeId = id;
+  document.getElementById('edit-emp-display-name').textContent = e.prenom + ' ' + e.nom;
+  document.getElementById('edit-emp-display-poste').textContent = e.poste;
+  document.getElementById('edit-emp-id').value = e.id;
+  document.getElementById('edit-emp-prenom').value = e.prenom;
+  document.getElementById('edit-emp-nom').value = e.nom;
+  document.getElementById('edit-emp-poste').value = e.poste;
+  document.getElementById('edit-emp-statut').value = e.statut;
+  openModal('modal-edit-employe');
+}
+function saveEditEmploye() {
+  const e = state.employes.find(e => e.id === editingEmployeId);
+  if (!e) return;
+  const prenom = document.getElementById('edit-emp-prenom').value.trim();
+  const nom = document.getElementById('edit-emp-nom').value.trim();
+  if (!prenom || !nom) return showToast('Prénom et nom requis', 'error');
+  e.prenom = prenom;
+  e.nom = nom;
+  e.poste = document.getElementById('edit-emp-poste').value.trim() || e.poste;
+  e.statut = document.getElementById('edit-emp-statut').value;
+  closeModal('modal-edit-employe');
+  renderEmployes();
+  updateDirection();
+  saveState();
+  showToast(`${e.prenom} ${e.nom} mis à jour`, 'success');
+}
+function addTransaction() {
+  const type = document.getElementById('tx-type').value;
+  const montant = parseFloat(document.getElementById('tx-montant').value);
+  const desc = document.getElementById('tx-desc').value.trim();
+  if (!montant || montant <= 0) return showToast('Montant invalide', 'error');
+  if (!desc) return showToast('Description requise', 'error');
+  if (type === 'entree') state.solde += montant;
+  else {
+    if (montant > state.solde) return showToast('Solde insuffisant', 'error');
+    state.solde -= montant;
+  }
+  state.transactions.unshift({ date: nowDate(), desc, type, montant, soldeApres: state.solde, id: Date.now() });
+  closeModal('modal-transaction');
+  document.getElementById('tx-montant').value = '';
+  document.getElementById('tx-desc').value = '';
+  renderCaisse();
+  updateDashboard();
+  updateTresorerie();
+  saveState();
+  showToast(type === 'entree' ? 'Entrée enregistrée' : 'Sortie enregistrée');
+}
+function deleteTransaction(id) {
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  state.solde = 0;
+  [...state.transactions].reverse().forEach(t => {
+    if (t.type === 'entree') state.solde += t.montant;
+    else state.solde -= t.montant;
+  });
+  renderCaisse();
+  updateDashboard();
+  updateTresorerie();
+  saveState();
+  showToast('Transaction supprimée', 'info');
+}
+function renderCaisse() {
+  const tbody = document.getElementById('caisse-tbody');
+  const entrees = state.transactions.filter(t => t.type === 'entree').reduce((s, t) => s + t.montant, 0);
+  const sorties = state.transactions.filter(t => t.type === 'sortie').reduce((s, t) => s + t.montant, 0);
+  document.getElementById('c-solde').textContent = fmtMoney(state.solde);
+  document.getElementById('c-entrees').textContent = fmtMoney(entrees);
+  document.getElementById('c-sorties').textContent = fmtMoney(sorties);
+  if (!state.transactions.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:#9aa5be;">Aucune transaction</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.transactions.map(t => `
+    <tr>
+      <td>${formatDate(t.date)}</td><td>${t.desc}</td>
+      <td><span class="badge ${t.type==='entree'?'badge-green':'badge-red'}">${t.type==='entree'?'↑ Entrée':'↓ Sortie'}</span></td>
+      <td style="font-weight:700;color:${t.type==='entree'?'#43a047':'#e53935'}">${t.type==='entree'?'+':'-'}${fmtMoney(t.montant)}</td>
+      <td>${fmtMoney(t.soldeApres)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteTransaction(${t.id})">Supprimer</button></td>
+    </tr>`).join('');
+}
+function addStock() {
+  const nom = document.getElementById('st-nom').value.trim();
+  const qty = parseInt(document.getElementById('st-qty').value) || 0;
+  const seuil = parseInt(document.getElementById('st-seuil').value) || 5;
+  const achat = parseFloat(document.getElementById('st-achat').value) || 0;
+  const vente = parseFloat(document.getElementById('st-vente').value) || 0;
+  if (!nom) return showToast('Nom requis', 'error');
+  state.stocks.push({ id: Date.now(), nom, qty, seuil, achat, vente });
+  closeModal('modal-stock');
+  ['st-nom','st-qty','st-seuil','st-achat','st-vente'].forEach(id => document.getElementById(id).value = '');
+  renderStock();
+  updateDashboard();
+  saveState();
+  showToast('Article ajouté au stock');
+}
+function deleteStock(id) {
+  state.stocks = state.stocks.filter(s => s.id !== id);
+  renderStock();
+  updateDashboard();
+  saveState();
+  showToast('Article supprimé', 'info');
+}
+function renderStock() {
+  const tbody = document.getElementById('stock-tbody');
+  if (!state.stocks.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#9aa5be;">Aucun article en stock</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.stocks.map(s => {
+    const empty = s.qty === 0;
+    const low = s.qty > 0 && s.qty <= s.seuil;
+    const badge = empty ? '<span class="badge badge-red">Rupture</span>' : low ? '<span class="badge badge-orange">Faible</span>' : '<span class="badge badge-green">OK</span>';
+    const marge = s.achat > 0 ? ((s.vente - s.achat) / s.achat * 100).toFixed(1) + ' %' : '-';
+    const margeColor = s.achat > 0 ? (s.vente >= s.achat ? '#43a047' : '#e53935') : '#9aa5be';
+    return `<tr>
+      <td><strong>${s.nom}</strong></td>
+      <td><strong>${s.qty}</strong></td><td>${s.seuil}</td>
+      <td style="color:#e53935;font-weight:600">${s.achat > 0 ? fmtMoney(s.achat) : '-'}</td>
+      <td style="color:#43a047;font-weight:600">${s.vente > 0 ? fmtMoney(s.vente) : '-'}</td>
+      <td style="color:${margeColor};font-weight:700">${marge}</td>
+      <td>${badge}</td>
+      <td><div class="btn-group">
+        <button class="btn btn-warning btn-sm" onclick="openEditStock(${s.id})">✏️ Modifier</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteStock(${s.id})">🗑 Supprimer</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+function openModalVente() {
+  selectedStockId = null;
+  document.getElementById('vt-qty').value = '1';
+  document.getElementById('vt-prix').value = '';
+  document.getElementById('vt-total-display').value = '0,00 $';
+  document.getElementById('vt-vendeur').value = '';
+  document.getElementById('selected-box').classList.remove('show');
+  renderVenteStockList();
+  openModal('modal-vente');
+}
+function renderVenteStockList() {
+  const list = document.getElementById('vente-stock-list');
+  const available = state.stocks.filter(s => s.qty > 0);
+  if (!available.length) {
+    list.innerHTML = '<div class="stock-empty-msg">📦 Aucun article disponible en stock.<br><small>Ajoutez des articles depuis la section Stock.</small></div>';
+    return;
+  }
+  list.innerHTML = available.map(s => `
+    <div class="stock-item ${selectedStockId === s.id ? 'selected' : ''}" onclick="selectStockItem(${s.id})">
+      <div class="stock-item-name">${s.nom}</div>
+      <div class="stock-item-info">Stock : <strong>${s.qty}</strong> unité(s)</div>
+      <div class="stock-item-price">${s.vente > 0 ? fmtMoney(s.vente) : 'Prix non défini'}</div>
+    </div>`).join('');
+}
+function selectStockItem(id) {
+  selectedStockId = id;
+  const s = state.stocks.find(s => s.id === id);
+  if (!s) return;
+  document.getElementById('vt-prix').value = s.vente || 0;
+  document.getElementById('sel-art-name').textContent = s.nom;
+  document.getElementById('sel-art-stock').textContent = `Stock disponible : ${s.qty} unité(s) - Prix de vente : ${fmtMoney(s.vente)}`;
+  document.getElementById('selected-box').classList.add('show');
+  document.getElementById('vt-qty').max = s.qty;
+  updateVenteTotal();
+  renderVenteStockList();
+}
+function clearSelectedArticle() {
+  selectedStockId = null;
+  document.getElementById('vt-prix').value = '';
+  document.getElementById('vt-total-display').value = '0,00 $';
+  document.getElementById('vt-qty').value = '1';
+  document.getElementById('vt-qty').removeAttribute('max');
+  document.getElementById('selected-box').classList.remove('show');
+  renderVenteStockList();
+}
+function updateVenteTotal() {
+  const qty = parseInt(document.getElementById('vt-qty').value) || 0;
+  const prix = parseFloat(document.getElementById('vt-prix').value) || 0;
+  document.getElementById('vt-total-display').value = fmtMoney(qty * prix);
+}
+function addVente() {
+  if (!selectedStockId) return showToast('Sélectionne un article du stock', 'error');
+  const s = state.stocks.find(s => s.id === selectedStockId);
+  if (!s) return showToast('Article introuvable', 'error');
+  const qty = parseInt(document.getElementById('vt-qty').value) || 1;
+  const prix = parseFloat(document.getElementById('vt-prix').value) || 0;
+  const vendeur = document.getElementById('vt-vendeur').value.trim() || 'Inconnu';
+  if (qty <= 0) return showToast('Quantité invalide', 'error');
+  if (qty > s.qty) return showToast(`Stock insuffisant (${s.qty} disponible)`, 'error');
+  if (prix <= 0) return showToast('Prix de vente non défini pour cet article', 'error');
+  const total = qty * prix;
+  s.qty -= qty;
+  state.ventes.unshift({ id: Date.now(), date: nowDate(), article: s.nom, qty, prix, total, vendeur });
+  state.solde += total;
+  state.transactions.unshift({ date: nowDate(), desc: `Vente: ${s.nom} x${qty}`, type: 'entree', montant: total, soldeApres: state.solde, id: Date.now() + 1 });
+  closeModal('modal-vente');
+  renderVentes();
+  renderStock();
+  renderCaisse();
+  renderEmployes();
+  updateDashboard();
+  updateTresorerie();
+  saveState();
+  showToast(`Vente de ${fmtMoney(total)} - Stock mis à jour`);
+}
+function addEmploye() {
+  const prenom = document.getElementById('emp-prenom').value.trim();
+  const nom = document.getElementById('emp-nom').value.trim();
+  const poste = document.getElementById('emp-poste').value.trim() || 'Employé';
+  const statut = document.getElementById('emp-statut').value;
+  if (!prenom || !nom) return showToast('Prénom et nom requis', 'error');
+  state.employes.push({ id: Date.now(), prenom, nom, poste, statut });
+  closeModal('modal-employe');
+  document.getElementById('emp-prenom').value = '';
+  document.getElementById('emp-nom').value = '';
+  document.getElementById('emp-poste').value = '';
+  renderEmployes();
+  updateDirection();
+  saveState();
+  showToast(`${prenom} ${nom} ajouté(e)`);
+}
+function deleteEmploye(id) {
+  state.employes = state.employes.filter(e => e.id !== id);
+  renderEmployes();
+  updateDirection();
+  saveState();
+  showToast('Employé supprimé', 'info');
+}
+function renderEmployes() {
+  const grid = document.getElementById('emp-grid');
+  if (!state.employes.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:#9aa5be;">Aucun employé enregistré</div>';
+    return;
+  }
+  const badges = { actif: 'badge-green', inactif: 'badge-gray', conge: 'badge-orange' };
+  const labels = { actif: 'Actif', inactif: 'Inactif', conge: 'En congé' };
+  grid.innerHTML = state.employes.map(e => {
+    const fullName = `${e.prenom} ${e.nom}`.trim().toLowerCase();
+    const ventesEmploye = state.ventes.filter(v =>
+      (v.vendeur || '').trim().toLowerCase() === fullName
+    );
+    const gains = ventesEmploye.reduce((s, v) => s + v.total, 0);
+    const nbVentes = ventesEmploye.length;
+    const runsEmploye = state.runs.filter(r => {
+      if (r.statut !== 'termine') return false;
+      if (!r.participants) return false;
+      const participants = r.participants
+        .split(',')
+        .map(p => p.trim().toLowerCase())
+        .filter(Boolean);
+      return participants.includes(fullName);
+    });
+    const gainsRuns = runsEmploye.reduce((s, r) => {
+      const participants = (r.participants || '')
+        .split(',')
+        .map(p => p.trim())
+        .filter(Boolean);
+      const part = participants.length ? (r.gain / participants.length) : 0;
+      return s + part;
+    }, 0);
+    const nbRuns = runsEmploye.length;
+    return `
+    <div class="emp-card">
+      <div class="emp-avatar">${e.prenom[0]}${e.nom[0]}</div>
+      <div class="emp-name">${e.prenom} ${e.nom}</div>
+      <div class="emp-role">${e.poste}</div>
+      <span class="badge ${badges[e.statut]}">${labels[e.statut]}</span>
+      <div class="emp-gains">
+        <div>
+          <div class="gains-label">💰 Gains</div>
+          <div class="gains-value">${fmtMoney(gains)}</div>
+          <div class="gains-count">${nbVentes} vente(s)</div>
+        </div>
+        <button class="btn btn-success btn-sm" onclick="openGainsEmploye(${e.id})" style="font-size:11px;padding:5px 10px;">Détails</button>
+      </div>
+      <div class="emp-runs">
+        <div>
+          <div class="runs-label">🚚 Runs</div>
+          <div class="runs-value">${fmtMoney(gainsRuns)}</div>
+          <div class="runs-count">${nbRuns} run(s)</div>
+        </div>
+      </div>
+      <div class="btn-group" style="justify-content:center;margin-top:8px;">
+        <button class="btn btn-warning btn-sm" onclick="openEditEmploye(${e.id})">✏️ Modifier</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteEmploye(${e.id})">Retirer</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function addEvent() {
+  const titre = document.getElementById('ev-titre').value.trim();
+  const date = document.getElementById('ev-date').value;
+  const heure = document.getElementById('ev-heure').value;
+  const resp = document.getElementById('ev-resp').value.trim() || 'Non assigné';
+  if (!titre || !date) return showToast('Titre et date requis', 'error');
+  state.events.push({ id: Date.now(), titre, date, heure, resp });
+  state.events.sort((a, b) => a.date.localeCompare(b.date));
+  closeModal('modal-event');
+  ['ev-titre','ev-date','ev-heure','ev-resp'].forEach(id => document.getElementById(id).value = '');
+  renderPlanning();
+  updateDashboard();
+  saveState();
+  showToast('Événement planifié');
+}
+function deleteEvent(id) {
+  state.events = state.events.filter(e => e.id !== id);
+  renderPlanning();
+  updateDashboard();
+  saveState();
+  showToast('Événement supprimé', 'info');
+}
+function renderPlanning() {
+  const tbody = document.getElementById('planning-tbody');
+  if (!state.events.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:#9aa5be;">Aucun événement planifié</td></tr>';
+    return;
+  }
+  const today = nowDate();
+  tbody.innerHTML = state.events.map(ev => {
+    const isPast = ev.date < today;
+    const badge = isPast ? '<span class="badge badge-gray">Passé</span>' : '<span class="badge badge-blue">À venir</span>';
+    return `<tr>
+      <td><strong>${ev.titre}</strong></td><td>${formatDate(ev.date)}</td>
+      <td>${ev.heure||'-'}</td><td>${ev.resp}</td><td>${badge}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteEvent(${ev.id})">Supprimer</button></td>
+    </tr>`;
+  }).join('');
+}
+function renderVentes() {
+  const tbody = document.getElementById('ventes-tbody');
+  const today = nowDate();
+  const todayVentes = state.ventes.filter(v => v.date === today);
+  document.getElementById('v-today').textContent = todayVentes.length;
+  document.getElementById('v-ca-today').textContent = fmtMoney(todayVentes.reduce((s, v) => s + v.total, 0));
+  document.getElementById('v-ca-total').textContent = fmtMoney(state.ventes.reduce((s, v) => s + v.total, 0));
+  if (!state.ventes.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:30px;color:#9aa5be;">Aucune vente enregistrée</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.ventes.map(v => `
+    <tr>
+      <td>${formatDate(v.date)}</td><td>${v.article}</td><td>${v.qty}</td>
+      <td>${fmtMoney(v.prix)}</td>
+      <td style="font-weight:700;color:#1e88e5">${fmtMoney(v.total)}</td>
+      <td>${v.vendeur}</td>
+    </tr>`).join('');
+}
+function addRun() {
+  const type = document.getElementById('run-type').value.trim();
+  const statut = document.getElementById('run-statut').value;
+  const date = document.getElementById('run-date').value || nowDate();
+  const heure = document.getElementById('run-heure').value || '-';
+  const participants = document.getElementById('run-participants').value.trim() || 'Non renseigné';
+  const gain = parseFloat(document.getElementById('run-gain').value) || 0;
+  if (!type) return showToast('Type de run requis', 'error');
+  const runId = Date.now();
+  const run = {
+    id: runId,
+    type,
+    statut,
+    date,
+    heure,
+    participants,
+    gain
+  };
+  state.runs.unshift(run);
+  if (statut === 'termine' && gain > 0) {
+    state.solde += gain;
+    state.transactions.unshift({
+      date,
+      desc: `Run: ${type}`,
+      type: 'entree',
+      montant: gain,
+      soldeApres: state.solde,
+      id: runId + 1,
+      linkedRunId: runId
+    });
+  }
+  closeModal('modal-run');
+  document.getElementById('run-type').value = '';
+  document.getElementById('run-date').value = '';
+  document.getElementById('run-heure').value = '';
+  document.getElementById('run-participants').value = '';
+  document.getElementById('run-gain').value = '';
+  document.getElementById('run-statut').value = 'termine';
+  renderRuns();
+  renderCaisse();
+  renderEmployes();
+  updateDashboard();
+  updateTresorerie();
+  updateDirection();
+  saveState();
+  showToast('Run enregistré', 'success');
+}
+function deleteRun(id) {
+  state.runs = state.runs.filter(r => r.id !== id);
+  state.transactions = state.transactions.filter(t => t.linkedRunId !== id);
+  state.solde = 0;
+  [...state.transactions].reverse().forEach(t => {
+    if (t.type === 'entree') state.solde += t.montant;
+    else state.solde -= t.montant;
+  });
+  renderRuns();
+  renderCaisse();
+  renderEmployes();
+  updateDashboard();
+  updateTresorerie();
+  updateDirection();
+  saveState();
+  showToast('Run supprimé', 'info');
+}
+function renderRuns() {
+  const tbody = document.getElementById('runs-tbody');
+  const today = nowDate();
+  const todayRuns = state.runs.filter(r => r.date === today);
+  const todayGains = todayRuns.filter(r => r.statut === 'termine').reduce((s, r) => s + r.gain, 0);
+  const totalGains = state.runs.filter(r => r.statut === 'termine').reduce((s, r) => s + r.gain, 0);
+  document.getElementById('r-today').textContent = todayRuns.length;
+  document.getElementById('r-gains-today').textContent = fmtMoney(todayGains);
+  document.getElementById('r-gains-total').textContent = fmtMoney(totalGains);
+  if (!state.runs.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:#9aa5be;">Aucun run enregistré</td></tr>';
+    return;
+  }
+  const badges = {
+    termine: '<span class="badge badge-green">Terminé</span>',
+    encours: '<span class="badge badge-orange">En cours</span>',
+    annule: '<span class="badge badge-red">Annulé</span>'
+  };
+  tbody.innerHTML = state.runs.map(r => `
+    <tr>
+      <td>${formatDate(r.date)}</td>
+      <td>${r.heure || '-'}</td>
+      <td><strong>${r.type}</strong></td>
+      <td>${r.participants}</td>
+      <td style="font-weight:700;color:#43a047">${fmtMoney(r.gain)}</td>
+      <td>${badges[r.statut] || '<span class="badge badge-gray">Inconnu</span>'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteRun(${r.id})">Supprimer</button></td>
+    </tr>
+  `).join('');
+}
+function addContrat() {
+  const nom = document.getElementById('ct-nom').value.trim();
+  const type = document.getElementById('ct-type').value;
+  const poste = document.getElementById('ct-poste').value.trim();
+  const salaire = parseFloat(document.getElementById('ct-salaire').value) || 0;
+  const date = document.getElementById('ct-date').value;
+  if (!nom || !poste) return showToast('Nom et poste requis', 'error');
+  state.contrats.push({ id: Date.now(), nom, type, poste, salaire, date, statut: 'actif' });
+  closeModal('modal-contrat');
+  ['ct-nom','ct-poste','ct-salaire','ct-date'].forEach(id => document.getElementById(id).value = '');
+  renderContrats();
+  saveState();
+  showToast('Contrat créé');
+}
+function deleteContrat(id) {
+  state.contrats = state.contrats.filter(c => c.id !== id);
+  renderContrats();
+  saveState();
+  showToast('Contrat supprimé', 'info');
+}
+function renderContrats() {
+  const tbody = document.getElementById('contrats-tbody');
+  if (!state.contrats.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:30px;color:#9aa5be;">Aucun contrat</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.contrats.map(c => `
+    <tr>
+      <td><strong>${c.nom}</strong></td>
+      <td><span class="badge badge-blue">${c.type}</span></td>
+      <td>${c.poste}</td><td>${fmtMoney(c.salaire)}</td>
+      <td>${c.date ? formatDate(c.date) : '-'}</td>
+      <td><span class="badge badge-green">Actif</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteContrat(${c.id})">Résilier</button></td>
+    </tr>`).join('');
+}
+function updateTresorerie() {
+  const entrees = state.transactions.filter(t => t.type === 'entree').reduce((s, t) => s + t.montant, 0);
+  const sorties = state.transactions.filter(t => t.type === 'sortie').reduce((s, t) => s + t.montant, 0);
+  document.getElementById('t-solde').textContent = fmtMoney(state.solde);
+  document.getElementById('t-entrees').textContent = fmtMoney(entrees);
+  document.getElementById('t-sorties').textContent = fmtMoney(sorties);
+  document.getElementById('t-nb').textContent = state.transactions.length;
+  document.getElementById('t-ca').textContent = fmtMoney(state.ventes.reduce((s, v) => s + v.total, 0));
+  const ratio = entrees > 0 ? Math.min(100, Math.round((entrees / (entrees + sorties)) * 100)) : 0;
+  document.getElementById('t-ratio').textContent = entrees > 0 ? `${ratio}%` : '-';
+  document.getElementById('t-progress').style.width = ratio + '%';
+}
+function updateDirection() {
+  document.getElementById('dir-emp').textContent = state.employes.length;
+  document.getElementById('dir-tx').textContent = state.transactions.length;
+}
+function updateDashboard() {
+  document.getElementById('kpi-solde').textContent = fmtMoney(state.solde);
+  const today = nowDate();
+  const todayTx = state.transactions.filter(t => t.date === today && t.type === 'entree');
+  document.getElementById('kpi-ventes-jour').textContent = todayTx.length;
+  document.getElementById('kpi-ventes-sub').textContent = fmtMoney(todayTx.reduce((s, t) => s + t.montant, 0));
+  const weekAgo = new Date();
+  weekAgo.setDate(weekAgo.getDate() - 7);
+  const week7 = state.transactions.filter(t => t.type === 'entree' && new Date(t.date) >= weekAgo).reduce((s, t) => s + t.montant, 0);
+  document.getElementById('kpi-7j').textContent = fmtMoney(week7);
+  const alerts = state.stocks.filter(s => s.qty <= s.seuil).length;
+  const alertEl = document.getElementById('kpi-alertes');
+  alertEl.textContent = alerts;
+  alertEl.className = 'kpi-value ' + (alerts > 0 ? 'danger' : 'success');
+  document.getElementById('kpi-alertes-sub').textContent = alerts > 0 ? `${alerts} article(s) en alerte` : 'Stock OK';
+  const recent = state.transactions.slice(0, 5);
+  document.getElementById('dash-transactions').innerHTML = !recent.length
+    ? '<div class="empty"><div class="empty-icon">💳</div><p>Aucune transaction</p><small>Ajoutez votre première transaction depuis la Caisse</small></div>'
+    : `<table><thead><tr><th>Date</th><th>Description</th><th>Montant</th></tr></thead><tbody>
+        ${recent.map(t => `<tr><td>${formatDate(t.date)}</td><td>${t.desc}</td>
+        <td style="font-weight:700;color:${t.type==='entree'?'#43a047':'#e53935'}">${t.type==='entree'?'+':'-'}${fmtMoney(t.montant)}</td></tr>`).join('')}
+      </tbody></table>`;
+  const lowStocks = state.stocks.filter(s => s.qty <= s.seuil);
+  document.getElementById('dash-stock-alerts').innerHTML = !lowStocks.length
+    ? '<div class="empty"><div class="empty-icon">✅</div><p>Stock OK partout</p></div>'
+    : lowStocks.map(s => `<div style="padding:8px 0;border-bottom:1px solid #f0f4f8;">
+        <div style="font-size:13px;font-weight:600;color:#0d2149">${s.nom}</div>
+        <div style="font-size:12px;color:#9aa5be">Qté: ${s.qty} / Seuil: ${s.seuil}</div>
+      </div>`).join('');
+  const upcoming = state.events.filter(e => e.date >= today).slice(0, 3);
+  document.getElementById('dash-events').innerHTML = !upcoming.length
+    ? '<div class="empty"><div class="empty-icon">📅</div><p>Aucun événement à venir</p><small>Créez votre premier événement depuis le module Planning</small></div>'
+    : `<table><thead><tr><th>Événement</th><th>Date</th><th>Heure</th><th>Responsable</th></tr></thead><tbody>
+        ${upcoming.map(e => `<tr><td><strong>${e.titre}</strong></td><td>${formatDate(e.date)}</td>
+        <td>${e.heure||'-'}</td><td>${e.resp}</td></tr>`).join('')}
+      </tbody></table>`;
+}
+function confirmReset() {
+  if (confirm('⚠️ Réinitialiser toutes les données ? Cette action est irréversible.')) {
+    state = {
+      solde: 0,
+      transactions: [],
+      stocks: [],
+      employes: [],
+      events: [],
+      ventes: [],
+      contrats: [],
+      runs: []
+    };
+    saveState();
+    refreshAll();
+    showToast('Données réinitialisées', 'info');
+  }
+}
+loadState();
+refreshAll();
+</script>
+</body>
+</html>
